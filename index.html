@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -421,6 +421,35 @@
       margin-bottom: 2.5rem;
     }
 
+    .contact-ctas {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .contact-book {
+      display: inline-block;
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--charcoal);
+      background: var(--amber);
+      padding: 1rem 2.5rem;
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+
+    .contact-book:hover { opacity: 0.85; }
+
+    .contact-book-sub {
+      font-size: 0.8rem;
+      color: var(--cream-muted);
+      margin-bottom: 2.5rem;
+      letter-spacing: 0.03em;
+    }
+
     .contact-email {
       display: inline-block;
       font-size: 0.75rem;
@@ -674,7 +703,11 @@
     <h2 class="contact-heading" data-en="Let's work together" data-es="Trabajemos juntos">Let's work together</h2>
     <p class="contact-sub" data-en="Open to commissions for film, games, trailers, and live experiences." data-es="Disponible para composiciones de cine, videojuegos, trailers y experiencias en vivo.">Open to commissions for film, games, trailers, and live experiences.</p>
     <p class="contact-available" data-en="Currently open to: short film scores · game soundtracks · live experiences" data-es="Actualmente disponible para: cortometrajes · soundtracks para videojuegos · experiencias en vivo">Currently open to: short film scores · game soundtracks · live experiences</p>
-    <a href="mailto:nico.leonlope@gmail.com" class="contact-email">nico.leonlope@gmail.com</a>
+    <div class="contact-ctas">
+      <a href="https://calendar.app.google/8JqQcVHaYiv7jyDd6" target="_blank" rel="noopener" class="contact-book" data-en="Let's talk about your project →" data-es="Hablemos de tu proyecto →">Let's talk about your project →</a>
+      <a href="mailto:nico.leonlope@gmail.com" class="contact-email">nico.leonlope@gmail.com</a>
+    </div>
+    <p class="contact-book-sub" data-en="45-minute call — tell me what you're working on and where music fits in." data-es="45 minutos — cuéntame en qué estás trabajando y cómo encaja la música.">45-minute call — tell me what you're working on and where music fits in.</p>
   </section>
 
   <!-- FOOTER -->
