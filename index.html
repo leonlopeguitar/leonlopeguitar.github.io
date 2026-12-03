@@ -4,16 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nicolás León — Music for film, games, and live experience</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --charcoal: #1C1C1C;
-      --charcoal-mid: #252525;
-      --cream: #F5F0E8;
-      --amber: #C4956A;
-      --cream-muted: rgba(245, 240, 232, 0.6);
+      --ink:    #111111;
+      --cream:  #F0EBE1;
+      --amber:  #C4956A;
+      --muted:  rgba(240,235,225,0.48);
+      --faint:  rgba(240,235,225,0.07);
+      --faint2: rgba(240,235,225,0.13);
     }
 
     html { scroll-behavior: smooth; }
@@ -21,810 +22,910 @@
     body {
       font-family: 'DM Sans', sans-serif;
       font-weight: 300;
-      background: var(--charcoal);
+      background: var(--ink);
       color: var(--cream);
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      cursor: none;
     }
 
-    /* NAV */
+    /* ── GRAIN ── */
+    body::after {
+      content: '';
+      position: fixed; inset: 0; z-index: 9000;
+      pointer-events: none; opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 150px;
+    }
+
+    /* ── CURSOR ── */
+    .cdot {
+      position: fixed; top: 0; left: 0; z-index: 9999;
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--amber);
+      pointer-events: none;
+      transform: translate(-50%,-50%);
+      transition: width .25s, height .25s, opacity .25s;
+    }
+    .cring {
+      position: fixed; top: 0; left: 0; z-index: 9998;
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 0.5px solid rgba(196,149,106,.4);
+      pointer-events: none;
+      transform: translate(-50%,-50%);
+    }
+    body.ch .cdot { width: 11px; height: 11px; }
+    body.ch .cring { width: 52px; height: 52px; opacity: .5; }
+
+    /* ── NAV ── */
     nav {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 100;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 1.5rem 4rem;
-      background: rgba(28, 28, 28, 0.9);
-      backdrop-filter: blur(12px);
-      border-bottom: 0.5px solid rgba(245, 240, 232, 0.08);
+      position: fixed; top: 0; left: 0; right: 0; z-index: 800;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 2rem 3rem;
+      transition: padding .4s, background .4s, border-color .4s;
+      border-bottom: 0.5px solid transparent;
     }
-
-    .nav-logo {
-      font-family: 'Cormorant Garamond', serif;
-      font-weight: 300;
-      font-size: 1.1rem;
-      letter-spacing: 0.08em;
-      color: var(--cream);
-      text-decoration: none;
+    nav.sc {
+      padding: 1.1rem 3rem;
+      background: rgba(17,17,17,.92);
+      backdrop-filter: blur(18px);
+      border-bottom-color: var(--faint);
     }
-
-    .nav-right { display: flex; align-items: center; gap: 2.5rem; }
-
-    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
-
-    .nav-links a {
-      font-size: 0.75rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--cream-muted);
-      text-decoration: none;
-      transition: color 0.2s;
+    .n-logo {
+      font-family: 'Cormorant Garamond', serif; font-weight: 300;
+      font-size: .95rem; letter-spacing: .12em;
+      color: var(--cream); text-decoration: none;
+      opacity: 0; animation: fi 1s .5s forwards;
     }
-
-    .nav-links a:hover { color: var(--cream); }
-
-    .lang-toggle {
-      font-size: 0.7rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--cream-muted);
-      background: none;
-      border: 0.5px solid rgba(245, 240, 232, 0.2);
-      padding: 0.35rem 0.75rem;
-      cursor: pointer;
-      transition: color 0.2s, border-color 0.2s;
+    .n-right {
+      display: flex; align-items: center; gap: 2.5rem;
+      opacity: 0; animation: fi 1s .8s forwards;
+    }
+    .n-links { display: flex; gap: 2rem; list-style: none; }
+    .n-links a {
+      font-size: .66rem; letter-spacing: .16em; text-transform: uppercase;
+      color: var(--muted); text-decoration: none; transition: color .2s;
+    }
+    .n-links a:hover { color: var(--cream); }
+    .lang {
+      font-size: .64rem; letter-spacing: .18em; text-transform: uppercase;
+      color: var(--muted); background: none;
+      border: 0.5px solid var(--faint2);
+      padding: .3rem .75rem; cursor: none;
       font-family: 'DM Sans', sans-serif;
+      transition: color .2s, border-color .2s;
     }
+    .lang:hover { color: var(--amber); border-color: var(--amber); }
 
-    .lang-toggle:hover { color: var(--amber); border-color: var(--amber); }
-
-    /* HERO */
+    /* ════════════════════════════════════════
+       HERO — full viewport, photo behind, name huge
+    ════════════════════════════════════════ */
     #hero {
-      min-height: 100vh;
+      position: relative;
+      height: 100vh; min-height: 580px;
+      overflow: hidden;
+      display: flex; flex-direction: column; justify-content: flex-end;
+    }
+
+    .h-photo {
+      position: absolute; inset: 0;
+      width: 100%; height: 110%;
+      object-fit: cover; object-position: 60% 20%;
+      will-change: transform;
+      transform: translateY(0);
+    }
+
+    /* dark vignette — heavier at bottom so name reads */
+    .h-overlay {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(to top,  rgba(17,17,17,.92) 0%, rgba(17,17,17,.4) 45%, rgba(17,17,17,.15) 100%),
+        linear-gradient(to right, rgba(17,17,17,.55) 0%, transparent 60%);
+    }
+
+    .h-content {
+      position: relative; z-index: 2;
+      padding: 0 3rem 3.5rem;
+    }
+
+    .h-eye {
+      font-size: .62rem; letter-spacing: .3em; text-transform: uppercase;
+      color: var(--amber); margin-bottom: 1rem;
+      opacity: 0; animation: su 1s .3s cubic-bezier(.16,1,.3,1) forwards;
+    }
+
+    /* THE NAME — the centrepiece */
+    .h-name {
+      font-family: 'Cormorant Garamond', serif; font-weight: 300;
+      font-size: clamp(5.5rem, 14vw, 13rem);
+      line-height: .88; letter-spacing: -.02em;
+      color: var(--cream);
+      opacity: 0; animation: su 1.1s .5s cubic-bezier(.16,1,.3,1) forwards;
+    }
+    .h-name .italic { font-style: italic; color: var(--amber); }
+
+    .h-foot {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-top: 2.5rem;
+      opacity: 0; animation: su 1s .85s cubic-bezier(.16,1,.3,1) forwards;
+    }
+
+    .h-tag {
+      font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 300;
+      font-size: 1.1rem; color: var(--muted); line-height: 1.65; max-width: 300px;
+    }
+
+    .h-scroll { display: flex; flex-direction: column; align-items: center; gap: .4rem; }
+    .h-scroll span {
+      font-size: .58rem; letter-spacing: .22em; text-transform: uppercase;
+      color: var(--muted); writing-mode: vertical-rl;
+    }
+    .h-line {
+      width: .5px; height: 50px;
+      background: linear-gradient(to bottom, var(--amber), transparent);
+      animation: pulse 2.5s 1.6s ease-in-out infinite;
+    }
+
+    /* ════════════════════════════════════════
+       ABOUT — white section, asymmetric
+    ════════════════════════════════════════ */
+    #about {
+      background: var(--cream); color: #111;
+      padding: 10rem 3rem;
+      position: relative;
+    }
+
+    .ab-wrap {
+      max-width: 1060px; margin: 0 auto;
+    }
+
+    .ab-label {
+      font-size: .62rem; letter-spacing: .26em; text-transform: uppercase;
+      color: var(--amber); margin-bottom: 3rem;
+    }
+
+    /* Name as huge watermark text behind the paragraph */
+    .ab-bg-name {
+      font-family: 'Cormorant Garamond', serif; font-weight: 600;
+      font-size: clamp(5rem, 12vw, 10rem);
+      line-height: 1; letter-spacing: -.03em;
+      color: rgba(17,17,17,.05);
+      position: absolute; right: 2rem; top: 5rem;
+      pointer-events: none; user-select: none;
+      white-space: nowrap;
+    }
+
+    .ab-body {
+      max-width: 680px;
+      position: relative; z-index: 1;
+    }
+
+    .ab-body p {
+      font-size: 1.25rem; line-height: 1.9;
+      color: rgba(17,17,17,.65); margin-bottom: 1.5rem;
+    }
+    .ab-body p:last-child { margin-bottom: 0; }
+    .ab-hl { color: var(--amber); font-style: italic; }
+
+    /* small festivals list bottom right */
+    .ab-fests {
+      margin-top: 4rem;
+      display: flex; gap: 1.5rem; flex-wrap: wrap;
+      padding-top: 1.5rem;
+      border-top: 0.5px solid rgba(17,17,17,.1);
+    }
+    .ab-fests span {
+      font-size: .68rem; letter-spacing: .14em; text-transform: uppercase;
+      color: rgba(17,17,17,.35);
+    }
+
+    /* ════════════════════════════════════════
+       CREDITS — dark, almost cinematic
+    ════════════════════════════════════════ */
+    #credits {
+      background: var(--ink);
+      padding: 10rem 3rem;
+    }
+
+    .cr-wrap { max-width: 1060px; margin: 0 auto; }
+
+    .cr-head {
+      display: flex; justify-content: space-between; align-items: baseline;
+      border-bottom: 0.5px solid var(--faint2);
+      padding-bottom: 1.5rem; margin-bottom: 0;
+    }
+
+    .cr-head-left {}
+    .cr-lbl { font-size: .62rem; letter-spacing: .26em; text-transform: uppercase; color: var(--amber); margin-bottom: .6rem; }
+    .cr-title-h {
+      font-family: 'Cormorant Garamond', serif; font-weight: 300;
+      font-size: clamp(2.5rem, 5vw, 4.5rem); color: var(--cream); line-height: 1;
+    }
+    .cr-count { font-size: .62rem; letter-spacing: .16em; color: var(--muted); }
+
+    /* each work row */
+    .cr-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--charcoal);
+      grid-template-columns: 72px 1fr auto;
+      gap: 1.75rem;
+      padding: 2.25rem 0;
+      border-bottom: 0.5px solid var(--faint);
+      position: relative;
+      transition: padding-left .3s;
+      align-items: center;
     }
-
-    .hero-left {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 8rem 4rem 4rem;
+    .cr-row::after {
+      content: '';
+      position: absolute; bottom: -0.5px; left: 0;
+      width: 0; height: 1px; background: var(--amber);
+      transition: width .6s cubic-bezier(.16,1,.3,1);
     }
+    .cr-row:hover { padding-left: .75rem; }
+    .cr-row:hover::after { width: 100%; }
 
-    .hero-eyebrow {
-      font-size: 0.7rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--amber);
-      margin-bottom: 1.5rem;
-    }
-
-    .hero-name {
-      font-family: 'Cormorant Garamond', serif;
-      font-weight: 300;
-      font-size: clamp(3rem, 5vw, 4.5rem);
-      line-height: 1.05;
-      color: var(--cream);
-      margin-bottom: 1.25rem;
-      letter-spacing: 0.02em;
-    }
-
-    .hero-tagline {
-      font-family: 'Cormorant Garamond', serif;
-      font-weight: 300;
-      font-style: italic;
-      font-size: 1.15rem;
-      color: var(--cream-muted);
-      margin-bottom: 3rem;
-      letter-spacing: 0.04em;
-    }
-
-    .hero-cta {
-      display: inline-block;
-      font-size: 0.75rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--cream);
-      border: 0.5px solid rgba(245, 240, 232, 0.4);
-      padding: 1rem 2rem;
-      text-decoration: none;
-      transition: border-color 0.2s, color 0.2s;
-      align-self: flex-start;
-    }
-
-    .hero-cta:hover { border-color: var(--amber); color: var(--amber); }
-
-    .hero-right { position: relative; overflow: hidden; min-height: 400px; }
-
-    .hero-right img {
-      width: 100%;
-      height: 100%;
+    .cr-thumb {
+      width: 72px; height: 96px;
       object-fit: cover;
-      object-position: center 20%;
+      opacity: .55; filter: grayscale(.3);
+      transition: opacity .3s, filter .3s;
+      flex-shrink: 0;
+    }
+    .cr-row:hover .cr-thumb { opacity: .9; filter: grayscale(0); }
+    .cr-thumb-placeholder {
+      width: 72px; height: 96px;
+      background: var(--faint2);
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .cr-left {}
+    .cr-work-title {
+      font-family: 'Cormorant Garamond', serif; font-weight: 300;
+      font-size: 1.55rem; color: var(--cream); letter-spacing: .01em;
+      margin-bottom: .35rem;
+    }
+    .cr-fest {
+      font-size: .62rem; letter-spacing: .16em; text-transform: uppercase;
+      color: var(--amber);
+    }
+    .cr-link {
+      display: inline-block; margin-top: .7rem;
+      font-size: .62rem; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--muted); text-decoration: none;
+      border-bottom: 0.5px solid var(--faint2);
+      padding-bottom: .1rem;
+      transition: color .2s, border-color .2s;
+    }
+    .cr-link:hover { color: var(--amber); border-color: var(--amber); }
+
+    .cr-right { text-align: right; padding-top: .25rem; }
+    .cr-role {
+      font-size: .82rem; color: var(--muted); line-height: 1.75; margin-bottom: .4rem;
+    }
+    .cr-awards { font-size: .72rem; color: rgba(240,235,225,.25); line-height: 1.65; }
+
+    /* ── LOGO STRIP ── */
+    .logo-strip {
+      border-top: 0.5px solid var(--faint);
+      border-bottom: 0.5px solid var(--faint);
+      padding: 2.75rem 3rem;
+      display: flex; align-items: center; justify-content: center;
+      gap: 4rem; flex-wrap: wrap;
+    }
+    .logo-strip img {
+      height: 30px; width: auto;
+      opacity: .28; filter: brightness(0) invert(1);
+      transition: opacity .3s;
+    }
+    .logo-strip img:hover { opacity: .6; }
+
+    /* ════════════════════════════════════════
+       SCORES — dark, full-width track list
+    ════════════════════════════════════════ */
+    #scores { padding: 10rem 3rem; }
+
+    .sc-wrap { max-width: 1060px; margin: 0 auto; }
+
+    .sc-head {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 4rem;
+    }
+    .sc-lbl { font-size: .62rem; letter-spacing: .26em; text-transform: uppercase; color: var(--amber); margin-bottom: .6rem; }
+    .sc-title {
+      font-family: 'Cormorant Garamond', serif; font-weight: 300;
+      font-size: clamp(2.5rem, 5vw, 4rem); color: var(--cream); line-height: 1;
+    }
+    .sc-desc { font-size: .88rem; color: var(--muted); line-height: 1.8; max-width: 280px; text-align: right; }
+
+    .tr {
+      display: flex; align-items: center; gap: 1.5rem;
+      padding: 1.6rem 0; border-top: 0.5px solid var(--faint);
+      cursor: none; transition: padding-left .25s;
+    }
+    .tr:last-of-type { border-bottom: 0.5px solid var(--faint); }
+    .tr:hover { padding-left: .6rem; }
+
+    .tr-idx {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: .78rem; color: var(--muted); opacity: .4; width: 1.4rem; text-align: center; flex-shrink: 0;
+    }
+    .tr-btn {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 0.5px solid var(--faint2); background: none;
+      display: flex; align-items: center; justify-content: center;
+      cursor: none; flex-shrink: 0;
+      transition: border-color .2s, background .2s;
+    }
+    .tr-btn:hover { border-color: var(--amber); background: rgba(196,149,106,.1); }
+    .tr-btn svg { fill: var(--cream); width: 10px; height: 10px; margin-left: 2px; }
+
+    .tr-name { flex: 1; font-size: .95rem; color: var(--muted); letter-spacing: .03em; transition: color .2s; }
+    .tr-name.on { color: var(--amber); }
+    .tr:hover .tr-name { color: var(--cream); }
+
+    .tr-bar { width: 180px; height: 1px; background: var(--faint2); cursor: none; flex-shrink: 0; }
+    .tr-fill { height: 100%; background: var(--amber); width: 0%; }
+
+    .tr-dur { font-size: .68rem; color: rgba(240,235,225,.22); letter-spacing: .06em; width: 54px; text-align: right; flex-shrink: 0; }
+
+    .sc-foot { margin-top: 2.5rem; }
+    .sc-link {
+      display: inline-block; font-size: .68rem; letter-spacing: .18em; text-transform: uppercase;
+      color: var(--amber); border: 0.5px solid var(--amber);
+      padding: .85rem 2rem; text-decoration: none;
+      transition: background .25s, color .25s;
+    }
+    .sc-link:hover { background: var(--amber); color: var(--ink); }
+
+    /* ════════════════════════════════════════
+       WORKSHOPS — cream bg, two cards asymmetric
+    ════════════════════════════════════════ */
+    #workshops {
+      background: var(--cream); color: #111;
+      padding: 10rem 3rem;
+      position: relative; overflow: hidden;
     }
 
-    .hero-right::after {
+    .wk-wrap { max-width: 1060px; margin: 0 auto; }
+
+    .wk-intro {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 5rem;
+      border-bottom: 0.5px solid rgba(17,17,17,.1);
+      padding-bottom: 2rem;
+    }
+
+    .wk-lbl { font-size: .62rem; letter-spacing: .26em; text-transform: uppercase; color: var(--amber); margin-bottom: .6rem; }
+    .wk-h {
+      font-family: 'Cormorant Garamond', serif; font-weight: 300;
+      font-size: clamp(2.5rem, 6vw, 5rem); line-height: .95; color: #111;
+    }
+    .wk-sub { font-size: .9rem; color: rgba(17,17,17,.5); line-height: 1.8; max-width: 320px; text-align: right; }
+
+    /* asymmetric: big card left, slim card right */
+    .wk-cards {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .wk-card {
+      border: 0.5px solid rgba(17,17,17,.12);
+      padding: 2.5rem 2rem;
+      position: relative; overflow: hidden;
+      transition: border-color .3s;
+    }
+    .wk-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 1px; background: var(--amber);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .5s cubic-bezier(.16,1,.3,1);
+    }
+    .wk-card:hover { border-color: rgba(196,149,106,.35); }
+    .wk-card:hover::before { transform: scaleX(1); }
+
+    .wk-num {
+      font-family: 'Cormorant Garamond', serif; font-weight: 300;
+      font-size: 5rem; line-height: 1;
+      color: rgba(17,17,17,.05);
+      position: absolute; top: 1rem; right: 1.5rem;
+      pointer-events: none;
+    }
+
+    .wk-tag { font-size: .6rem; letter-spacing: .2em; text-transform: uppercase; color: var(--amber); margin-bottom: .7rem; }
+
+    .wk-title {
+      font-family: 'Cormorant Garamond', serif; font-weight: 300;
+      font-size: 1.75rem; line-height: 1.1; color: #111;
+      margin-bottom: .75rem; letter-spacing: .01em;
+    }
+
+    .wk-desc { font-size: .84rem; color: rgba(17,17,17,.55); line-height: 1.8; margin-bottom: 2rem; }
+
+    .wk-btn {
+      display: inline-block; font-size: .64rem; letter-spacing: .18em; text-transform: uppercase;
+      background: #111; color: var(--cream);
+      padding: .75rem 1.6rem; text-decoration: none;
+      transition: opacity .2s;
+    }
+    .wk-btn:hover { opacity: .8; }
+
+    .wk-btn-ghost {
+      display: inline-block; font-size: .64rem; letter-spacing: .18em; text-transform: uppercase;
+      color: rgba(17,17,17,.45); border: 0.5px solid rgba(17,17,17,.15);
+      padding: .75rem 1.4rem; text-decoration: none; margin-left: .6rem;
+      transition: color .2s, border-color .2s;
+    }
+    .wk-btn-ghost:hover { color: #111; border-color: rgba(17,17,17,.4); }
+
+    /* ════════════════════════════════════════
+       RESOURCES — dark, horizontal layout
+    ════════════════════════════════════════ */
+    #resources { padding: 8rem 3rem; }
+
+    .rs-wrap {
+      max-width: 1060px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center;
+    }
+
+    .rs-lbl { font-size: .62rem; letter-spacing: .26em; text-transform: uppercase; color: var(--amber); margin-bottom: .6rem; }
+    .rs-h {
+      font-family: 'Cormorant Garamond', serif; font-weight: 300;
+      font-size: clamp(2rem, 4vw, 3.25rem); color: var(--cream); line-height: 1.05;
+      margin-bottom: 1rem;
+    }
+    .rs-sub { font-size: .88rem; color: var(--muted); line-height: 1.8; }
+
+    .rs-cards { display: flex; flex-direction: column; gap: .85rem; }
+
+    .rs-card {
+      border: 0.5px solid var(--faint2);
+      padding: 1.6rem 1.5rem;
+      text-decoration: none; display: block;
+      position: relative; overflow: hidden;
+      transition: border-color .3s;
+    }
+    .rs-card::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 2px; background: var(--amber);
+      transform: scaleY(0); transform-origin: bottom;
+      transition: transform .4s cubic-bezier(.16,1,.3,1);
+    }
+    .rs-card:hover { border-color: rgba(196,149,106,.35); }
+    .rs-card:hover::before { transform: scaleY(1); }
+
+    .rs-type { font-size: .58rem; letter-spacing: .2em; text-transform: uppercase; color: var(--amber); margin-bottom: .4rem; }
+    .rs-name {
+      font-family: 'Cormorant Garamond', serif; font-weight: 300;
+      font-size: 1.25rem; color: var(--cream); letter-spacing: .01em;
+    }
+    .rs-desc { font-size: .78rem; color: var(--muted); line-height: 1.65; margin-top: .3rem; }
+
+    /* ════════════════════════════════════════
+       CONTACT — full-width, centered, theatrical
+    ════════════════════════════════════════ */
+    #contact {
+      padding: 12rem 3rem 9rem;
+      text-align: center;
+      position: relative; overflow: hidden;
+    }
+
+    /* ambient amber glow */
+    #contact::before {
       content: '';
       position: absolute;
-      inset: 0;
-      background: linear-gradient(to right, var(--charcoal) 0%, transparent 30%);
+      width: 600px; height: 600px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(196,149,106,.07) 0%, transparent 70%);
+      left: 50%; top: 50%; transform: translate(-50%,-50%);
+      pointer-events: none;
     }
 
-    /* ABOUT */
-    #about {
-      background: var(--charcoal-mid);
-      padding: 7rem 4rem;
-      display: grid;
-      grid-template-columns: 1fr 2fr;
-      gap: 4rem;
-      align-items: start;
+    .co-eye {
+      font-size: .62rem; letter-spacing: .3em; text-transform: uppercase;
+      color: var(--amber); margin-bottom: 1.5rem;
+    }
+    .co-h {
+      font-family: 'Cormorant Garamond', serif; font-weight: 300; font-style: italic;
+      font-size: clamp(3rem, 8vw, 7rem); line-height: .95;
+      color: var(--cream); margin-bottom: 1.5rem;
+    }
+    .co-sub {
+      font-size: .9rem; color: var(--muted); line-height: 1.85;
+      max-width: 400px; margin: 0 auto 3.5rem;
     }
 
-    .section-label {
-      font-size: 0.7rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--amber);
-      padding-top: 0.4rem;
+    .co-btn {
+      display: inline-block; font-size: .7rem; letter-spacing: .22em; text-transform: uppercase;
+      color: var(--ink); background: var(--amber);
+      padding: 1.1rem 3rem; text-decoration: none;
+      transition: opacity .2s;
     }
-
-    .about-text p {
-      font-size: 1.05rem;
-      line-height: 1.85;
-      color: var(--cream-muted);
-      margin-bottom: 1.5rem;
+    .co-btn:hover { opacity: .85; }
+    .co-note { font-size: .75rem; color: var(--muted); margin-top: .7rem; margin-bottom: 1.5rem; }
+    .co-email {
+      display: inline-block; font-size: .68rem; letter-spacing: .16em; text-transform: uppercase;
+      color: var(--muted); border: 0.5px solid var(--faint2);
+      padding: .9rem 2.25rem; text-decoration: none;
+      transition: color .2s, border-color .2s;
     }
+    .co-email:hover { color: var(--cream); border-color: var(--faint2); }
 
-    .about-text p:last-child { margin-bottom: 0; }
-    .highlight { color: var(--amber); }
-
-    /* CREDITS */
-    #credits {
-      background: var(--cream);
-      color: var(--charcoal);
-      padding: 7rem 4rem;
-      display: grid;
-      grid-template-columns: 1fr 2fr;
-      gap: 4rem;
-      align-items: start;
-    }
-
-    #credits .section-label { color: var(--amber); }
-
-    .credits-heading {
-      font-family: 'Cormorant Garamond', serif;
-      font-weight: 300;
-      font-size: 2.5rem;
-      color: var(--charcoal);
-      margin-bottom: 3rem;
-      letter-spacing: 0.02em;
-    }
-
-    .credit-item {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
-      padding: 2rem 0;
-      border-top: 0.5px solid rgba(28, 28, 28, 0.15);
-    }
-
-    .credit-item:last-child { border-bottom: 0.5px solid rgba(28, 28, 28, 0.15); }
-
-    .credit-title {
-      font-family: 'Cormorant Garamond', serif;
-      font-weight: 300;
-      font-size: 1.2rem;
-      color: var(--charcoal);
-      letter-spacing: 0.04em;
-    }
-
-    .credit-link {
-      display: inline-block;
-      margin-top: 0.5rem;
-      font-size: 0.7rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--amber);
-      text-decoration: none;
-      border-bottom: 0.5px solid transparent;
-      transition: border-color 0.2s;
-    }
-
-    .credit-link:hover { border-bottom-color: var(--amber); }
-
-    .credit-festival {
-      font-size: 0.7rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--amber);
-      margin-top: 0.35rem;
-    }
-
-    .credit-role {
-      font-size: 0.85rem;
-      color: rgba(28, 28, 28, 0.6);
-      line-height: 1.7;
-    }
-
-    .credit-awards {
-      font-size: 0.8rem;
-      color: rgba(28, 28, 28, 0.5);
-      margin-top: 0.5rem;
-      line-height: 1.6;
-    }
-
-    /* SCORES / PLAYER */
-    #scores {
-      background: var(--charcoal);
-      padding: 7rem 4rem;
-      display: grid;
-      grid-template-columns: 1fr 2fr;
-      gap: 4rem;
-      align-items: start;
-    }
-
-    .scores-intro {
-      font-size: 1rem;
-      color: var(--cream-muted);
-      line-height: 1.8;
-      margin-bottom: 2.5rem;
-    }
-
-    .player-wrap { display: flex; flex-direction: column; gap: 0; }
-
-    .track-item {
-      display: flex;
-      align-items: center;
-      gap: 1.25rem;
-      padding: 1.25rem 0;
-      border-bottom: 0.5px solid rgba(245, 240, 232, 0.08);
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-
-    .track-item:first-child { border-top: 0.5px solid rgba(245, 240, 232, 0.08); }
-
-    .track-item:hover .track-name { color: var(--cream); }
-
-    .play-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 0.5px solid rgba(245, 240, 232, 0.25);
-      background: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: border-color 0.2s;
-    }
-
-    .play-btn:hover { border-color: var(--amber); }
-
-    .play-btn svg { fill: var(--cream); width: 12px; height: 12px; margin-left: 2px; }
-    .play-btn.playing svg { margin-left: 0; }
-
-    .track-info { flex: 1; min-width: 0; }
-
-    .track-name {
-      font-size: 0.9rem;
-      color: var(--cream-muted);
-      letter-spacing: 0.04em;
-      transition: color 0.2s;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .track-name.active { color: var(--amber); }
-
-    .track-duration {
-      font-size: 0.7rem;
-      color: rgba(245, 240, 232, 0.3);
-      letter-spacing: 0.08em;
-      margin-top: 0.2rem;
-    }
-
-    .track-progress {
-      flex: 1;
-      height: 1px;
-      background: rgba(245, 240, 232, 0.1);
-      position: relative;
-      cursor: pointer;
-    }
-
-    .track-progress-fill {
-      height: 100%;
-      background: var(--amber);
-      width: 0%;
-      transition: width 0.1s linear;
-    }
-
-    .scores-footer {
-      margin-top: 2rem;
-    }
-
-    .scores-link {
-      display: inline-block;
-      font-size: 0.75rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--amber);
-      border: 0.5px solid var(--amber);
-      padding: 1rem 2rem;
-      text-decoration: none;
-      transition: background 0.2s, color 0.2s;
-    }
-
-    .scores-link:hover { background: var(--amber); color: var(--charcoal); }
-
-    /* LOGO STRIP */
-    .logo-strip {
-      background: var(--charcoal);
-      border-top: 0.5px solid rgba(245, 240, 232, 0.08);
-      padding: 3rem 4rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4rem;
-      flex-wrap: wrap;
-    }
-
-    .logo-strip img {
-      height: 40px;
-      width: auto;
-      opacity: 0.45;
-      filter: brightness(0) invert(1);
-      transition: opacity 0.2s;
-    }
-
-    .logo-strip img:hover { opacity: 0.75; }
-
-    @media (max-width: 768px) {
-      .logo-strip { padding: 2.5rem 1.5rem; gap: 2.5rem; }
-      .logo-strip img { height: 28px; }
-    }
-
-    /* CONTACT */
-    #contact {
-      background: var(--charcoal);
-      border-top: 0.5px solid rgba(245, 240, 232, 0.08);
-      padding: 7rem 4rem;
-      text-align: center;
-    }
-
-    .contact-heading {
-      font-family: 'Cormorant Garamond', serif;
-      font-weight: 300;
-      font-size: clamp(2rem, 4vw, 3.5rem);
-      color: var(--cream);
-      margin-bottom: 1rem;
-      letter-spacing: 0.02em;
-    }
-
-    .contact-sub {
-      font-size: 0.9rem;
-      color: var(--cream-muted);
-      margin-bottom: 0.75rem;
-      line-height: 1.7;
-    }
-
-    .contact-available {
-      font-size: 0.75rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--amber);
-      margin-bottom: 2.5rem;
-    }
-
-    .contact-ctas {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1rem;
-      margin-bottom: 1rem;
-    }
-
-    .contact-book {
-      display: inline-block;
-      font-size: 0.75rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--charcoal);
-      background: var(--amber);
-      padding: 1rem 2.5rem;
-      text-decoration: none;
-      transition: opacity 0.2s;
-    }
-
-    .contact-book:hover { opacity: 0.85; }
-
-    .contact-book-sub {
-      font-size: 0.8rem;
-      color: var(--cream-muted);
-      margin-bottom: 2.5rem;
-      letter-spacing: 0.03em;
-    }
-
-    .contact-email {
-      display: inline-block;
-      font-size: 0.75rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--cream);
-      border: 0.5px solid rgba(245, 240, 232, 0.4);
-      padding: 1rem 2.5rem;
-      text-decoration: none;
-      transition: border-color 0.2s, color 0.2s;
-    }
-
-    .contact-email:hover { border-color: var(--amber); color: var(--amber); }
-
-    /* FOOTER */
+    /* ── FOOTER ── */
     footer {
-      background: var(--charcoal);
-      border-top: 0.5px solid rgba(245, 240, 232, 0.08);
-      padding: 2rem 4rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      border-top: 0.5px solid var(--faint);
+      padding: 2rem 3rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .f-copy { font-size: .68rem; color: rgba(240,235,225,.22); letter-spacing: .08em; }
+    .f-links { display: flex; gap: 2rem; list-style: none; }
+    .f-links a {
+      font-size: .68rem; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--muted); text-decoration: none; transition: color .2s;
+    }
+    .f-links a:hover { color: var(--amber); }
+
+    /* ── SCROLL REVEAL ── */
+    .rv { opacity: 0; transform: translateY(26px); transition: opacity .9s cubic-bezier(.16,1,.3,1), transform .9s cubic-bezier(.16,1,.3,1); }
+    .rv.on { opacity: 1; transform: none; }
+    .rv.d1 { transition-delay: .1s; }
+    .rv.d2 { transition-delay: .22s; }
+    .rv.d3 { transition-delay: .34s; }
+    .rv.d4 { transition-delay: .46s; }
+
+    /* ── KEYFRAMES ── */
+    @keyframes fi  { to { opacity: 1; } }
+    @keyframes su  { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+    @keyframes pulse {
+      0%,100% { opacity: 0; transform: scaleY(.4); }
+      50%      { opacity: 1; transform: scaleY(1); }
     }
 
-    .footer-copy { font-size: 0.75rem; color: var(--cream-muted); letter-spacing: 0.08em; }
-
-    .footer-links { display: flex; gap: 2rem; list-style: none; }
-
-    .footer-links a {
-      font-size: 0.75rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--cream-muted);
-      text-decoration: none;
-      transition: color 0.2s;
-    }
-
-    .footer-links a:hover { color: var(--amber); }
-
-    /* MOBILE */
+    /* ── MOBILE ── */
     @media (max-width: 768px) {
+      body { cursor: auto; }
+      .cdot, .cring { display: none; }
       nav { padding: 1.25rem 1.5rem; }
-      .nav-links { display: none; }
+      nav.sc { padding: 1rem 1.5rem; }
+      .n-links { display: none; }
 
-      #hero { grid-template-columns: 1fr; grid-template-rows: auto auto; min-height: auto; }
+      .h-name { font-size: clamp(4rem, 15vw, 7rem); }
+      .h-content { padding: 0 1.5rem 3rem; }
 
-      .hero-right { order: -1; height: 70vw; min-height: 280px; }
+      #about, #scores, #workshops, #resources, #contact { padding: 5rem 1.5rem; }
+      #credits { padding: 5rem 1.5rem; }
 
-      .hero-right::after {
-        background: linear-gradient(to top, var(--charcoal) 0%, transparent 40%);
-      }
-
-      .hero-right img { object-position: center 35%; }
-      .hero-left { padding: 2.5rem 1.5rem 4rem; }
-
-      #about, #scores { grid-template-columns: 1fr; padding: 4rem 1.5rem; gap: 1.5rem; }
-      #credits { grid-template-columns: 1fr; padding: 4rem 1.5rem; gap: 1.5rem; }
-      .credit-item { grid-template-columns: 1fr; }
-      #contact { padding: 4rem 1.5rem; }
+      .ab-bg-name { display: none; }
+      .cr-row { grid-template-columns: 56px 1fr; gap: .75rem; }
+      .cr-row .cr-right { display: none; }
+      .cr-thumb { width: 56px; height: 75px; }
+      .cr-thumb-placeholder { width: 56px; height: 75px; }
+      .sc-head { flex-direction: column; gap: 1.5rem; }
+      .sc-desc { text-align: left; max-width: none; }
+      .tr-bar { display: none; }
+      .wk-intro { flex-direction: column; gap: 1.5rem; }
+      .wk-sub { text-align: left; max-width: none; }
+      .wk-cards { grid-template-columns: 1fr; }
+      .rs-wrap { grid-template-columns: 1fr; gap: 2.5rem; }
       footer { flex-direction: column; gap: 1.5rem; padding: 2rem 1.5rem; text-align: center; }
     }
   </style>
 </head>
 <body>
 
-  <nav>
-    <a href="#hero" class="nav-logo">Nicolás León</a>
-    <div class="nav-right">
-      <ul class="nav-links">
-        <li><a href="#about" data-en="About" data-es="Sobre mí">About</a></li>
-        <li><a href="#credits" data-en="Credits" data-es="Créditos">Credits</a></li>
-        <li><a href="#scores" data-en="Scores" data-es="Música">Scores</a></li>
-        <li><a href="#contact" data-en="Contact" data-es="Contacto">Contact</a></li>
-      </ul>
-      <button class="lang-toggle" onclick="toggleLang()">ES</button>
-    </div>
-  </nav>
+<div class="cdot" id="dot"></div>
+<div class="cring" id="ring"></div>
 
-  <!-- HERO -->
-  <section id="hero">
-    <div class="hero-left">
-      <p class="hero-eyebrow" data-en="Media Composer · Bogotá" data-es="Compositor de música para medios · Bogotá">Media Composer · Bogotá</p>
-      <h1 class="hero-name">Nicolás<br>León</h1>
-      <p class="hero-tagline" data-en="Music for film, games, and live experience." data-es="Música para cine, videojuegos y experiencia en vivo.">Music for film, games, and live experience.</p>
-      <a href="#contact" class="hero-cta" data-en="Let's work together" data-es="Trabajemos juntos">Let's work together</a>
-    </div>
-    <div class="hero-right">
-      <img src="IMG_6918.jpg" alt="Nicolás León" />
-    </div>
-  </section>
-
-  <!-- ABOUT -->
-  <section id="about">
-    <p class="section-label" data-en="About" data-es="Sobre mí">About</p>
-    <div class="about-text">
-      <p data-en="I'm Nicolás León, a media composer based in Bogotá specializing in atmospheric and narrative-driven scores. My work spans animated short films, video games, trailers, and live exhibitions — always built around the idea that music should be felt before it's heard."
-         data-es="Soy Nicolás León, compositor de música para medios radicado en Bogotá, especializado en scores atmosféricos y narrativos. Mi trabajo abarca cortometrajes animados, videojuegos, trailers y exposiciones en vivo — siempre con la idea de que la música debe sentirse antes de escucharse.">
-        I'm Nicolás León, a media composer based in Bogotá specializing in atmospheric and narrative-driven scores. My work spans animated short films, video games, trailers, and live exhibitions — always built around the idea that music should be felt before it's heard.
-      </p>
-      <p>
-        <span data-en="My compositions have been part of projects recognized at " data-es="Mis composiciones han formado parte de proyectos reconocidos en ">My compositions have been part of projects recognized at </span><span class="highlight">FICCI</span>, <span class="highlight">Santiago Horror Festival</span>, <span class="highlight">Bakunawa Fest</span>, <span class="highlight">Bogoshorts</span>, <span class="highlight">Anibia</span><span data-en=", and the " data-es=" y la ">, and the </span><span class="highlight">Cinemateca de Bogotá</span>.
-      </p>
-    </div>
-  </section>
-
-  <!-- CREDITS -->
-  <section id="credits">
-    <p class="section-label" data-en="Credits" data-es="Créditos">Credits</p>
-    <div>
-      <h2 class="credits-heading" data-en="Selected work" data-es="Trabajos seleccionados">Selected work</h2>
-
-      <div class="credit-item">
-        <div>
-          <p class="credit-title">Propiedades Curativas del Retrato</p>
-          <p class="credit-festival">Cinemateca de Bogotá</p>
-          <a href="https://on.soundcloud.com/k42QO6vsVRFnGmL1Dh" target="_blank" rel="noopener" class="credit-link" data-en="Listen →" data-es="Escuchar →">Listen →</a>
-        </div>
-        <div>
-          <p class="credit-role" data-en="Music composer" data-es="Compositor">Music composer</p>
-          <p class="credit-awards" data-en="Photography exhibition · Trópico Atómico & Danta Cine" data-es="Exposición fotográfica · Trópico Atómico & Danta Cine">Photography exhibition · Trópico Atómico & Danta Cine</p>
-        </div>
-      </div>
-
-      <div class="credit-item">
-        <div>
-          <p class="credit-title" data-en="The Devil's Room" data-es="La Habitación del Macho Cabrío">The Devil's Room</p>
-          <p class="credit-festival">Santiago Horror Festival · Bogoshorts</p>
-          <a href="https://youtu.be/dIbMn_N_aVU?si=cAy7L5aJ8FESC8Dx" target="_blank" rel="noopener" class="credit-link" data-en="Watch trailer →" data-es="Ver trailer →">Watch trailer →</a>
-        </div>
-        <div>
-          <p class="credit-role" data-en="Trailer music composer" data-es="Compositor de música para trailer">Trailer music composer</p>
-          <p class="credit-awards">Best Animated Short — Santiago Horror Festival<br>Best Horror Film — Bakunawa Fest<br>Best Sound Design — Bogoshorts</p>
-        </div>
-      </div>
-
-      <div class="credit-item">
-        <div>
-          <p class="credit-title">LETE</p>
-          <p class="credit-festival">FICCI · BR Banshee · Scumdance</p>
-          <a href="https://on.soundcloud.com/riNZ7KRd78nnfnnUlk" target="_blank" rel="noopener" class="credit-link" data-en="Listen →" data-es="Escuchar →">Listen →</a>
-        </div>
-        <div>
-          <p class="credit-role" data-en="Soundtrack composer · Co-producer" data-es="Compositor de soundtrack · Co-productor">Soundtrack composer · Co-producer</p>
-          <p class="credit-awards">Best Animated Film — BR Banshee Festival<br>Best Horror Short — Scumdance<br>WIP Puerto Lab Prize — FICCI</p>
-        </div>
-      </div>
-
-      <div class="credit-item">
-        <div>
-          <p class="credit-title" data-en="A Contratiempo" data-es="A Contratiempo">A Contratiempo</p>
-          <p class="credit-festival">Anibia · El Compositorio</p>
-          <a href="https://youtu.be/dF6gMvL7-S4" target="_blank" rel="noopener" class="credit-link" data-en="Watch →" data-es="Ver →">Watch →</a>
-        </div>
-        <div>
-          <p class="credit-role" data-en="Live composer — clarinet, 2 violins, cello, tambora, marimba, electric guitar" data-es="Compositor en vivo — clarinete, 2 violines, cello, tambora, marimba, guitarra eléctrica">Live composer — clarinet, 2 violins, cello, tambora, marimba, electric guitar</p>
-          <p class="credit-awards" data-en="Cineconcierto · Live re-score for animation" data-es="Cineconcierto · Re-score en vivo para animación">Cineconcierto · Live re-score for animation</p>
-        </div>
-      </div>
-
-      <div class="credit-item">
-        <div>
-          <p class="credit-title">Zomboski</p>
-          <p class="credit-festival" data-en="Video Game" data-es="Videojuego">Video Game</p>
-          <a href="https://on.soundcloud.com/lxkVxEXtLltQcBDsoG" target="_blank" rel="noopener" class="credit-link" data-en="Listen →" data-es="Escuchar →">Listen →</a>
-        </div>
-        <div>
-          <p class="credit-role" data-en="Sound Design · Co-composer" data-es="Diseño de sonido · Co-compositor">Sound Design · Co-composer</p>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- SCORES -->
-  <section id="scores">
-    <p class="section-label" data-en="Scores" data-es="Música">Scores</p>
-    <div>
-      <p class="scores-intro" data-en="A selection of original scores for film, games, and live media. Atmospheric, narrative-driven, and built to serve the story." data-es="Una selección de scores originales para cine, videojuegos y medios en vivo. Atmosféricos, narrativos y construidos para servir a la historia.">A selection of original scores for film, games, and live media. Atmospheric, narrative-driven, and built to serve the story.</p>
-
-      <div class="player-wrap" id="playerWrap">
-
-        <div class="track-item" onclick="playTrack(0)">
-          <button class="play-btn" id="btn-0" aria-label="Play Curar">
-            <svg viewBox="0 0 10 12"><polygon points="0,0 10,6 0,12"/></svg>
-          </button>
-          <div class="track-info">
-            <div class="track-name" id="name-0">Curar</div>
-            <div class="track-duration" id="dur-0">—</div>
-          </div>
-          <div class="track-progress" id="prog-0" onclick="seekTrack(event, 0)">
-            <div class="track-progress-fill" id="fill-0"></div>
-          </div>
-        </div>
-
-        <div class="track-item" onclick="playTrack(1)">
-          <button class="play-btn" id="btn-1" aria-label="Play Retrospección">
-            <svg viewBox="0 0 10 12"><polygon points="0,0 10,6 0,12"/></svg>
-          </button>
-          <div class="track-info">
-            <div class="track-name" id="name-1">Retrospección</div>
-            <div class="track-duration" id="dur-1">—</div>
-          </div>
-          <div class="track-progress" id="prog-1" onclick="seekTrack(event, 1)">
-            <div class="track-progress-fill" id="fill-1"></div>
-          </div>
-        </div>
-
-        <div class="track-item" onclick="playTrack(2)">
-          <button class="play-btn" id="btn-2" aria-label="Play Obco">
-            <svg viewBox="0 0 10 12"><polygon points="0,0 10,6 0,12"/></svg>
-          </button>
-          <div class="track-info">
-            <div class="track-name" id="name-2">Obco</div>
-            <div class="track-duration" id="dur-2">—</div>
-          </div>
-          <div class="track-progress" id="prog-2" onclick="seekTrack(event, 2)">
-            <div class="track-progress-fill" id="fill-2"></div>
-          </div>
-        </div>
-
-        <div class="track-item" onclick="playTrack(3)">
-          <button class="play-btn" id="btn-3" aria-label="Play Realización">
-            <svg viewBox="0 0 10 12"><polygon points="0,0 10,6 0,12"/></svg>
-          </button>
-          <div class="track-info">
-            <div class="track-name" id="name-3">Realización</div>
-            <div class="track-duration" id="dur-3">—</div>
-          </div>
-          <div class="track-progress" id="prog-3" onclick="seekTrack(event, 3)">
-            <div class="track-progress-fill" id="fill-3"></div>
-          </div>
-        </div>
-
-      </div>
-
-      <div class="scores-footer">
-        <a href="https://soundcloud.com/nicoleonlo" target="_blank" rel="noopener" class="scores-link" data-en="Full catalog on SoundCloud →" data-es="Catálogo completo en SoundCloud →">Full catalog on SoundCloud →</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- LOGO STRIP -->
-  <div class="logo-strip">
-    <img src="logo-cinemateca.png" alt="Cinemateca de Bogotá" />
-    <img src="logo-anibia.png" alt="Anibia" />
-    <img src="logo-ficci.png" alt="FICCI" />
-  </div>
-
-  <!-- CONTACT -->
-  <section id="contact">
-    <h2 class="contact-heading" data-en="Let's work together" data-es="Trabajemos juntos">Let's work together</h2>
-    <p class="contact-sub" data-en="Open to commissions for film, games, trailers, and live experiences." data-es="Disponible para composiciones de cine, videojuegos, trailers y experiencias en vivo.">Open to commissions for film, games, trailers, and live experiences.</p>
-    <p class="contact-available" data-en="Currently open to: short film scores · game soundtracks · live experiences" data-es="Actualmente disponible para: cortometrajes · soundtracks para videojuegos · experiencias en vivo">Currently open to: short film scores · game soundtracks · live experiences</p>
-    <div class="contact-ctas">
-      <a href="https://calendar.app.google/8JqQcVHaYiv7jyDd6" target="_blank" rel="noopener" class="contact-book" data-en="Let's talk about your project →" data-es="Hablemos de tu proyecto →">Let's talk about your project →</a>
-      <a href="mailto:nico.leonlope@gmail.com" class="contact-email">nico.leonlope@gmail.com</a>
-    </div>
-    <p class="contact-book-sub" data-en="45-minute call — tell me what you're working on and where music fits in." data-es="45 minutos — cuéntame en qué estás trabajando y cómo encaja la música.">45-minute call — tell me what you're working on and where music fits in.</p>
-  </section>
-
-  <!-- FOOTER -->
-  <footer>
-    <p class="footer-copy">© 2026 Nicolás León</p>
-    <ul class="footer-links">
-      <li><a href="https://www.instagram.com/nicoleonlo/" target="_blank" rel="noopener">Instagram</a></li>
-      <li><a href="https://www.youtube.com/@nicoleonlo/featured" target="_blank" rel="noopener">YouTube</a></li>
-      <li><a href="https://soundcloud.com/nicoleonlo" target="_blank" rel="noopener">SoundCloud</a></li>
+<!-- NAV -->
+<nav id="nav">
+  <a href="#hero" class="n-logo">NL</a>
+  <div class="n-right">
+    <ul class="n-links">
+      <li><a href="#about"     data-en="About"     data-es="Sobre mí">About</a></li>
+      <li><a href="#credits"   data-en="Credits"   data-es="Créditos">Credits</a></li>
+      <li><a href="#scores"    data-en="Scores"    data-es="Música">Scores</a></li>
+      <li><a href="#workshops" data-en="Events"    data-es="Eventos">Events</a></li>
+      <li><a href="#contact"   data-en="Contact"   data-es="Contacto">Contact</a></li>
     </ul>
-  </footer>
+    <button class="lang" onclick="toggleLang()">ES</button>
+  </div>
+</nav>
 
-  <script>
-    /* ── Language toggle ── */
-    let currentLang = 'en';
+<!-- HERO -->
+<section id="hero">
+  <img src="IMG_6918.jpg" alt="" class="h-photo" id="hPhoto" />
+  <div class="h-overlay"></div>
+  <div class="h-content">
+    <p class="h-eye" data-en="Media Composer · Bogotá" data-es="Compositor · Bogotá">Media Composer · Bogotá</p>
+    <h1 class="h-name">Nicolás<br><span class="italic">León</span></h1>
+    <div class="h-foot">
+      <p class="h-tag" data-en="Music for film,<br>games &amp; live experience." data-es="Música para cine,<br>videojuegos y experiencia en vivo.">Music for film,<br>games &amp; live experience.</p>
+      <div class="h-scroll">
+        <span data-en="Scroll" data-es="Bajar">Scroll</span>
+        <div class="h-line"></div>
+      </div>
+    </div>
+  </div>
+</section>
 
-    function toggleLang() {
-      currentLang = currentLang === 'en' ? 'es' : 'en';
-      document.querySelector('.lang-toggle').textContent = currentLang === 'en' ? 'ES' : 'EN';
-      document.querySelectorAll('[data-en]').forEach(el => {
-        const text = el.getAttribute('data-' + currentLang);
-        if (text) el.textContent = text;
-      });
-      document.title = currentLang === 'es'
-        ? 'Nicolás León — Música para cine, videojuegos y experiencia en vivo'
-        : 'Nicolás León — Music for film, games, and live experience';
-    }
+<!-- ABOUT -->
+<section id="about">
+  <div class="ab-wrap rv">
+    <p class="ab-label" data-en="About" data-es="Sobre mí">About</p>
+    <span class="ab-bg-name" aria-hidden="true">Nicolás</span>
+    <div class="ab-body">
+      <p data-en="I'm a media composer based in Bogotá. My work lives at the intersection of narrative, atmosphere, and sound — from animated shorts to video game worlds to live cinematic experiences." data-es="Soy compositor de música para medios radicado en Bogotá. Mi trabajo vive en la intersección de narrativa, atmósfera y sonido — desde cortometrajes animados hasta mundos de videojuegos y experiencias cinematográficas en vivo.">I'm a media composer based in Bogotá. My work lives at the intersection of narrative, atmosphere, and sound — from animated shorts to video game worlds to live cinematic experiences.</p>
+      <p>
+        <span data-en="Scores recognized at " data-es="Scores reconocidos en ">Scores recognized at </span><span class="ab-hl">FICCI</span>, <span class="ab-hl">Santiago Horror Festival</span>, <span class="ab-hl">Bakunawa Fest</span>, <span class="ab-hl">Bogoshorts</span><span data-en=" and the " data-es=" y la"> and the </span><span class="ab-hl">Cinemateca de Bogotá</span>.
+      </p>
+    </div>
+    <div class="ab-fests rv d1">
+      <span>FICCI</span><span>Anibia</span><span>Cinemateca de Bogotá</span>
+      <span>Santiago Horror Festival</span><span>Bogoshorts</span><span>35mm Festival de Cortos</span>
+    </div>
+  </div>
+</section>
 
-    /* ── Audio player ── */
-    const tracks = [
-      { file: 'curar.mp3',                              name: 'Curar' },
-      { file: '1m2-v2-Lete-N.mp3',                      name: 'Retrospección' },
-      { file: 'Obco - Suspenso_drama- Nicolás León.mp3', name: 'Obco' },
-      { file: '1m1 V3.mp3',                             name: 'Realización' }
-    ];
+<!-- CREDITS -->
+<section id="credits">
+  <div class="cr-wrap">
+    <div class="cr-head rv">
+      <div class="cr-head-left">
+        <p class="cr-lbl" data-en="Selected work" data-es="Trabajos seleccionados">Selected work</p>
+        <h2 class="cr-title-h" data-en="Credits" data-es="Créditos">Credits</h2>
+      </div>
+      <span class="cr-count">06</span>
+    </div>
 
-    let currentTrack = -1;
-    let audio = new Audio();
-    let rafId = null;
+    <div class="cr-row rv">
+      <img src="poster-paraiso.jpg" alt="Paraíso" class="cr-thumb" />
+      <div class="cr-left">
+        <p class="cr-work-title">Paraíso</p>
+        <p class="cr-fest">35mm Festival de Cortos · Medellín</p>
+        <a href="#" class="cr-link" data-en="Coming soon →" data-es="Próximamente →">Coming soon →</a>
+      </div>
+      <div class="cr-right">
+        <p class="cr-role" data-en="Music composer · Short film · 6AM Producciones" data-es="Compositor · Cortometraje · 6AM Producciones">Music composer · Short film<br>6AM Producciones</p>
+        <p class="cr-awards">Best Actor — 35mm Festival de Cortos, Medellín<br>Nominated: Best Sound</p>
+      </div>
+    </div>
 
-    function fmtTime(s) {
-      if (!isFinite(s)) return '—';
-      const m = Math.floor(s / 60);
-      const ss = Math.floor(s % 60).toString().padStart(2, '0');
-      return m + ':' + ss;
-    }
+    <div class="cr-row rv d1">
+      <img src="poster-propiedades.jpg" alt="Propiedades Curativas del Retrato" class="cr-thumb" />
+      <div class="cr-left">
+        <p class="cr-work-title">Propiedades Curativas del Retrato</p>
+        <p class="cr-fest">Cinemateca de Bogotá</p>
+        <a href="https://on.soundcloud.com/k42QO6vsVRFnGmL1Dh" target="_blank" rel="noopener" class="cr-link" data-en="Listen →" data-es="Escuchar →">Listen →</a>
+      </div>
+      <div class="cr-right">
+        <p class="cr-role" data-en="Music composer · Photography exhibition · Trópico Atómico & Danta Cine" data-es="Compositor · Exposición fotográfica · Trópico Atómico & Danta Cine">Music composer · Photography exhibition<br>Trópico Atómico & Danta Cine</p>
+      </div>
+    </div>
 
-    function pauseIcon() {
-      return '<rect x="0" y="0" width="3.5" height="12"/><rect x="6.5" y="0" width="3.5" height="12"/>';
-    }
+    <div class="cr-row rv d1">
+      <div class="cr-thumb-placeholder"></div>
+      <div class="cr-left">
+        <p class="cr-work-title" data-en="The Devil's Room" data-es="La Habitación del Macho Cabrío">The Devil's Room</p>
+        <p class="cr-fest">Santiago Horror Festival · Bogoshorts</p>
+        <a href="https://youtu.be/dIbMn_N_aVU?si=cAy7L5aJ8FESC8Dx" target="_blank" rel="noopener" class="cr-link" data-en="Watch trailer →" data-es="Ver trailer →">Watch trailer →</a>
+      </div>
+      <div class="cr-right">
+        <p class="cr-role" data-en="Trailer music composer" data-es="Compositor de trailer">Trailer music composer</p>
+        <p class="cr-awards">Best Animated Short — Santiago Horror Festival<br>Best Horror Film — Bakunawa Fest<br>Best Sound Design — Bogoshorts</p>
+      </div>
+    </div>
 
-    function playIcon() {
-      return '<polygon points="0,0 10,6 0,12"/>';
-    }
+    <div class="cr-row rv d2">
+      <img src="lete-cover.jpg" alt="LETE" class="cr-thumb" />
+      <div class="cr-left">
+        <p class="cr-work-title">LETE</p>
+        <p class="cr-fest">FICCI · BR Banshee · Scumdance</p>
+        <a href="https://on.soundcloud.com/riNZ7KRd78nnfnnUlk" target="_blank" rel="noopener" class="cr-link" data-en="Listen →" data-es="Escuchar →">Listen →</a>
+      </div>
+      <div class="cr-right">
+        <p class="cr-role" data-en="Soundtrack composer · Co-producer" data-es="Compositor de soundtrack · Co-productor">Soundtrack composer · Co-producer</p>
+        <p class="cr-awards">Best Animated Film — BR Banshee Festival<br>Best Horror Short — Scumdance<br>WIP Puerto Lab Prize — FICCI</p>
+      </div>
+    </div>
 
-    function resetBtn(i) {
-      const btn = document.getElementById('btn-' + i);
-      if (btn) btn.querySelector('svg').innerHTML = playIcon();
-      const name = document.getElementById('name-' + i);
-      if (name) name.classList.remove('active');
-      const fill = document.getElementById('fill-' + i);
-      if (fill) fill.style.width = '0%';
-    }
+    <div class="cr-row rv d3">
+      <div class="cr-thumb-placeholder"></div>
+      <div class="cr-left">
+        <p class="cr-work-title">A Contratiempo</p>
+        <p class="cr-fest">Anibia · El Compositorio</p>
+        <a href="https://youtu.be/dF6gMvL7-S4" target="_blank" rel="noopener" class="cr-link" data-en="Watch →" data-es="Ver →">Watch →</a>
+      </div>
+      <div class="cr-right">
+        <p class="cr-role" data-en="Live composer — clarinet, 2 violins, cello, tambora, marimba, electric guitar" data-es="Compositor en vivo — clarinete, 2 violines, cello, tambora, marimba, guitarra eléctrica">Live composer — clarinet, 2 violins,<br>cello, tambora, marimba, electric guitar</p>
+        <p class="cr-awards" data-en="Cineconcierto · Live re-score for animation" data-es="Cineconcierto · Re-score en vivo para animación">Cineconcierto · Live re-score for animation</p>
+      </div>
+    </div>
 
-    function updateProgress() {
-      if (currentTrack < 0 || !audio.duration) return;
-      const pct = (audio.currentTime / audio.duration) * 100;
-      const fill = document.getElementById('fill-' + currentTrack);
-      if (fill) fill.style.width = pct + '%';
-      const dur = document.getElementById('dur-' + currentTrack);
-      if (dur) dur.textContent = fmtTime(audio.currentTime) + ' / ' + fmtTime(audio.duration);
-      rafId = requestAnimationFrame(updateProgress);
-    }
+    <div class="cr-row rv d4">
+      <div class="cr-thumb-placeholder"></div>
+      <div class="cr-left">
+        <p class="cr-work-title">Zomboski</p>
+        <p class="cr-fest" data-en="Video Game" data-es="Videojuego">Video Game</p>
+        <a href="https://on.soundcloud.com/lxkVxEXtLltQcBDsoG" target="_blank" rel="noopener" class="cr-link" data-en="Listen →" data-es="Escuchar →">Listen →</a>
+      </div>
+      <div class="cr-right">
+        <p class="cr-role" data-en="Sound Design · Co-composer" data-es="Diseño de sonido · Co-compositor">Sound Design · Co-composer</p>
+      </div>
+    </div>
 
-    function playTrack(i) {
-      if (currentTrack === i) {
-        if (audio.paused) {
-          audio.play();
-          document.getElementById('btn-' + i).querySelector('svg').innerHTML = pauseIcon();
-          rafId = requestAnimationFrame(updateProgress);
-        } else {
-          audio.pause();
-          document.getElementById('btn-' + i).querySelector('svg').innerHTML = playIcon();
-          cancelAnimationFrame(rafId);
-        }
-        return;
-      }
+  </div>
+</section>
 
-      if (currentTrack >= 0) {
-        audio.pause();
-        cancelAnimationFrame(rafId);
-        resetBtn(currentTrack);
-      }
+<!-- LOGO STRIP -->
+<div class="logo-strip">
+  <img src="logo-cinemateca.png" alt="Cinemateca de Bogotá" class="rv" />
+  <img src="logo-anibia.png"     alt="Anibia"               class="rv d1" />
+  <img src="logo-ficci.png"      alt="FICCI"                class="rv d2" />
+</div>
 
-      currentTrack = i;
-      audio.src = tracks[i].file;
-      audio.play().catch(() => {});
+<!-- SCORES -->
+<section id="scores">
+  <div class="sc-wrap">
+    <div class="sc-head rv">
+      <div>
+        <p class="sc-lbl" data-en="Listen" data-es="Escuchar">Listen</p>
+        <h2 class="sc-title" data-en="Scores" data-es="Música">Scores</h2>
+      </div>
+      <p class="sc-desc" data-en="Original scores for film, games, and live media." data-es="Scores originales para cine, videojuegos y medios en vivo.">Original scores for film, games, and live media.</p>
+    </div>
 
-      document.getElementById('btn-' + i).querySelector('svg').innerHTML = pauseIcon();
-      document.getElementById('name-' + i).classList.add('active');
-      rafId = requestAnimationFrame(updateProgress);
+    <div class="tr rv"      onclick="pT(0)"><span class="tr-idx">1</span><button class="tr-btn" id="b0"><svg viewBox="0 0 10 12"><polygon points="0,0 10,6 0,12"/></svg></button><div class="tr-name" id="n0">Curar</div><div class="tr-bar" id="p0" onclick="sT(event,0)"><div class="tr-fill" id="f0"></div></div><div class="tr-dur" id="d0">—</div></div>
+    <div class="tr rv d1"   onclick="pT(1)"><span class="tr-idx">2</span><button class="tr-btn" id="b1"><svg viewBox="0 0 10 12"><polygon points="0,0 10,6 0,12"/></svg></button><div class="tr-name" id="n1">Retrospección</div><div class="tr-bar" id="p1" onclick="sT(event,1)"><div class="tr-fill" id="f1"></div></div><div class="tr-dur" id="d1">—</div></div>
+    <div class="tr rv d2"   onclick="pT(2)"><span class="tr-idx">3</span><button class="tr-btn" id="b2"><svg viewBox="0 0 10 12"><polygon points="0,0 10,6 0,12"/></svg></button><div class="tr-name" id="n2">Obco</div><div class="tr-bar" id="p2" onclick="sT(event,2)"><div class="tr-fill" id="f2"></div></div><div class="tr-dur" id="d2">—</div></div>
+    <div class="tr rv d3"   onclick="pT(3)"><span class="tr-idx">4</span><button class="tr-btn" id="b3"><svg viewBox="0 0 10 12"><polygon points="0,0 10,6 0,12"/></svg></button><div class="tr-name" id="n3">Realización</div><div class="tr-bar" id="p3" onclick="sT(event,3)"><div class="tr-fill" id="f3"></div></div><div class="tr-dur" id="d3">—</div></div>
 
-      audio.onended = function() {
-        resetBtn(i);
-        cancelAnimationFrame(rafId);
-        currentTrack = -1;
-      };
-    }
+    <div class="sc-foot rv">
+      <a href="https://soundcloud.com/nicoleonlo" target="_blank" rel="noopener" class="sc-link" data-en="Full catalog on SoundCloud →" data-es="Catálogo completo en SoundCloud →">Full catalog on SoundCloud →</a>
+    </div>
+  </div>
+</section>
 
-    function seekTrack(e, i) {
-      e.stopPropagation();
-      if (currentTrack !== i || !audio.duration) return;
-      const rect = document.getElementById('prog-' + i).getBoundingClientRect();
-      const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      audio.currentTime = pct * audio.duration;
-    }
-  </script>
+<!-- WORKSHOPS -->
+<section id="workshops">
+  <div class="wk-wrap">
+    <div class="wk-intro rv">
+      <div>
+        <p class="wk-lbl" data-en="Events & workshops" data-es="Eventos y talleres">Events & workshops</p>
+        <h2 class="wk-h" data-en="What's<br>coming" data-es="Lo que<br>viene">What's<br>coming</h2>
+      </div>
+      <p class="wk-sub" data-en="Live workshops, immersive events, and spaces where music, creativity and community meet." data-es="Talleres en vivo, eventos inmersivos y espacios donde la música, la creatividad y la comunidad se encuentran.">Live workshops, immersive events, and spaces where music, creativity and community meet.</p>
+    </div>
 
+    <div class="wk-cards">
+      <div class="wk-card rv">
+        <span class="wk-num" aria-hidden="true">1</span>
+        <p class="wk-tag" data-en="Workshop · Online · Jan 19 · 2-hour intro / Mar 2027 · 4 sessions" data-es="Taller · En línea · 19 ene · 2 horas / Mar 2027 · 4 sesiones">Workshop · Online · Jan 19 · 2-hour intro / Mar 2027 · 4 sessions</p>
+        <h3 class="wk-title" data-en="Ikigai for Musicians + AI" data-es="Ikigai para Músicos + IA">Ikigai for Musicians + AI</h3>
+        <p class="wk-desc" data-en="Find your purpose, build your career path, and use AI as a real creative tool. Intro session Jan 19 — full 4-session program in March 2027." data-es="Encuentra tu propósito, construye tu camino y usa la IA como herramienta creativa real. Sesión introductoria 19 ene — programa completo de 4 sesiones en marzo 2027.">Find your purpose, build your career path, and use AI as a real creative tool. Intro session Jan 19 — full 4-session program in March 2027.</p>
+        <a href="#contact" class="wk-btn" data-en="Register interest" data-es="Registrar interés">Register interest</a>
+        <a href="https://calendar.app.google/8JqQcVHaYiv7jyDd6" target="_blank" rel="noopener" class="wk-btn-ghost" data-en="Book a call" data-es="Agenda una llamada">Book a call</a>
+      </div>
+
+      <div class="wk-card rv d1">
+        <span class="wk-num" aria-hidden="true">2</span>
+        <p class="wk-tag" data-en="Event · Bogotá · Fridays & Saturdays" data-es="Evento · Bogotá · Viernes y sábados">Event · Bogotá · Fridays & Saturdays</p>
+        <h3 class="wk-title" data-en="Yoga + Live Music" data-es="Yoga + Música en Vivo">Yoga + Live Music</h3>
+        <p class="wk-desc" data-en="Yoga sessions with live guitar and looped soundscapes. A space to breathe, move, and feel." data-es="Sesiones de yoga con guitarra en vivo y paisajes sonoros. Un espacio para respirar, moverse y sentir.">Yoga sessions with live guitar and looped soundscapes. A space to breathe, move, and feel.</p>
+        <a href="https://calendar.app.google/8JqQcVHaYiv7jyDd6" target="_blank" rel="noopener" class="wk-btn" data-en="Stay informed" data-es="Mantenerme informado">Stay informed</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESOURCES -->
+<section id="resources">
+  <div class="rs-wrap">
+    <div class="rv">
+      <p class="rs-lbl" data-en="Resources" data-es="Recursos">Resources</p>
+      <h2 class="rs-h" data-en="Guides &amp;<br>ebooks" data-es="Guías y<br>ebooks">Guides &amp;<br>ebooks</h2>
+      <p class="rs-sub" data-en="Tools and frameworks for musicians who want to build, not just play." data-es="Herramientas y marcos para músicos que quieren construir, no solo tocar.">Tools and frameworks for musicians who want to build, not just play.</p>
+    </div>
+    <div class="rs-cards">
+      <a href="#" class="rs-card rv d1">
+        <p class="rs-type" data-en="Ebook · Coming soon" data-es="Ebook · Próximamente">Ebook · Coming soon</p>
+        <p class="rs-name" data-en="Ikigai for Musicians" data-es="Ikigai para Músicos">Ikigai for Musicians</p>
+        <p class="rs-desc" data-en="A practical guide to finding purpose and building a sustainable music career." data-es="Una guía práctica para encontrar propósito y construir una carrera musical sostenible.">A practical guide to finding purpose and building a sustainable music career.</p>
+      </a>
+      <a href="https://calendar.app.google/8JqQcVHaYiv7jyDd6" target="_blank" rel="noopener" class="rs-card rv d2">
+        <p class="rs-type" data-en="1:1 Session" data-es="Sesión 1:1">1:1 Session</p>
+        <p class="rs-name" data-en="Project Consultation" data-es="Consultoría de Proyecto">Project Consultation</p>
+        <p class="rs-desc" data-en="45 minutes on your film, game, or live music project. Score direction, budget, timeline." data-es="45 minutos sobre tu proyecto de cine, videojuego o música en vivo. Dirección de score, presupuesto, timeline.">45 minutes on your film, game, or live music project. Score direction, budget, timeline.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <p class="co-eye rv" data-en="Open to new work" data-es="Disponible para nuevos proyectos">Open to new work</p>
+  <h2 class="co-h rv" data-en="Let's make<br>something." data-es="Hagamos<br>algo.">Let's make<br>something.</h2>
+  <p class="co-sub rv" data-en="Open to commissions for film, games, trailers, and live experiences." data-es="Disponible para composiciones de cine, videojuegos, trailers y experiencias en vivo.">Open to commissions for film, games, trailers, and live experiences.</p>
+  <div class="rv d1">
+    <a href="https://calendar.app.google/8JqQcVHaYiv7jyDd6" target="_blank" rel="noopener" class="co-btn" data-en="Let's talk about your project →" data-es="Hablemos de tu proyecto →">Let's talk about your project →</a>
+    <p class="co-note" data-en="45-minute call — tell me what you're working on." data-es="45 minutos — cuéntame en qué estás trabajando.">45-minute call — tell me what you're working on.</p>
+    <a href="mailto:nico.leonlope@gmail.com" class="co-email">nico.leonlope@gmail.com</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p class="f-copy">© 2026 Nicolás León</p>
+  <ul class="f-links">
+    <li><a href="https://www.instagram.com/nicoleonlo/" target="_blank" rel="noopener">Instagram</a></li>
+    <li><a href="https://www.youtube.com/@nicoleonlo/featured" target="_blank" rel="noopener">YouTube</a></li>
+    <li><a href="https://soundcloud.com/nicoleonlo" target="_blank" rel="noopener">SoundCloud</a></li>
+  </ul>
+</footer>
+
+<script>
+/* ── CURSOR ── */
+const dot = document.getElementById('dot'), ring = document.getElementById('ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; dot.style.cssText=`left:${mx}px;top:${my}px`; });
+(function animR(){ rx+=(mx-rx)*.1; ry+=(my-ry)*.1; ring.style.cssText=`left:${rx}px;top:${ry}px`; requestAnimationFrame(animR); })();
+document.querySelectorAll('a,button,.tr,.wk-card,.rs-card,.cr-row').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('ch'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('ch'));
+});
+
+/* ── NAV SHRINK ── */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('sc',scrollY>60),{passive:true});
+
+/* ── HERO PARALLAX ── */
+const ph = document.getElementById('hPhoto');
+window.addEventListener('scroll',()=>{ ph.style.transform=`translateY(${scrollY*.18}px)`; },{passive:true});
+document.getElementById('hero').addEventListener('mousemove',e=>{
+  const r=e.currentTarget.getBoundingClientRect();
+  const cx=(e.clientX-r.left)/r.width-.5, cy=(e.clientY-r.top)/r.height-.5;
+  ph.style.transform=`translateY(${scrollY*.18}px) translate(${cx*12}px,${cy*8}px) scale(1.025)`;
+});
+document.getElementById('hero').addEventListener('mouseleave',()=>{ ph.style.transform=`translateY(${scrollY*.18}px)`; });
+
+/* ── SCROLL REVEAL ── */
+const obs = new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');obs.unobserve(e.target);}});},{threshold:.1});
+document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+
+/* ── LANG TOGGLE ── */
+let L='en';
+function toggleLang(){
+  L=L==='en'?'es':'en';
+  document.querySelector('.lang').textContent=L==='en'?'ES':'EN';
+  document.querySelectorAll('[data-en]').forEach(el=>{
+    const t=el.getAttribute('data-'+L);
+    if(t) el.innerHTML=t;
+  });
+}
+
+/* ── AUDIO PLAYER ── */
+const TRX=[
+  {file:'curar.mp3'},
+  {file:'1m2-v2-Lete-N.mp3'},
+  {file:'Obco - Suspenso_drama- Nicolás León.mp3'},
+  {file:'1m1 V3.mp3'}
+];
+let cur=-1, aud=new Audio(), raf=null;
+const pi='<polygon points="0,0 10,6 0,12"/>';
+const pa='<rect x="0" y="0" width="3.5" height="12"/><rect x="6.5" y="0" width="3.5" height="12"/>';
+function fmt(s){return isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'—';}
+function rst(i){document.getElementById('b'+i).querySelector('svg').innerHTML=pi;document.getElementById('n'+i).classList.remove('on');document.getElementById('f'+i).style.width='0%';}
+function tick(){if(cur<0||!aud.duration)return;document.getElementById('f'+cur).style.width=(aud.currentTime/aud.duration*100)+'%';document.getElementById('d'+cur).textContent=fmt(aud.currentTime)+' / '+fmt(aud.duration);raf=requestAnimationFrame(tick);}
+function pT(i){
+  if(cur===i){if(aud.paused){aud.play();document.getElementById('b'+i).querySelector('svg').innerHTML=pa;raf=requestAnimationFrame(tick);}else{aud.pause();document.getElementById('b'+i).querySelector('svg').innerHTML=pi;cancelAnimationFrame(raf);}return;}
+  if(cur>=0){aud.pause();cancelAnimationFrame(raf);rst(cur);}
+  cur=i;aud.src=TRX[i].file;aud.play().catch(()=>{});
+  document.getElementById('b'+i).querySelector('svg').innerHTML=pa;
+  document.getElementById('n'+i).classList.add('on');
+  raf=requestAnimationFrame(tick);
+  aud.onended=()=>{rst(i);cancelAnimationFrame(raf);cur=-1;};
+}
+function sT(e,i){e.stopPropagation();if(cur!==i||!aud.duration)return;const r=document.getElementById('p'+i).getBoundingClientRect();aud.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*aud.duration;}
+</script>
 </body>
 </html>
