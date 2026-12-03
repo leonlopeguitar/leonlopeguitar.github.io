@@ -115,6 +115,20 @@
       transform: translateY(0);
     }
 
+    /* Desktop: portrait photo — keep it narrow so face shows */
+    @media (min-width: 769px) {
+      .h-photo {
+        width: auto;
+        min-width: 50%;
+        max-width: 55%;
+        height: 110%;
+        left: 50%;
+        transform: translateX(-50%);
+        object-fit: cover;
+        object-position: 50% 10%;
+      }
+    }
+
     /* dark vignette — heavier at bottom so name reads */
     .h-overlay {
       position: absolute; inset: 0;
@@ -566,6 +580,65 @@
     }
     .f-links a:hover { color: var(--amber); }
 
+    /* ── CREDITS LIGHTBOX ── */
+    .lb-overlay {
+      position: fixed; inset: 0; z-index: 8500;
+      background: rgba(10,10,10,.92);
+      backdrop-filter: blur(16px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity .4s;
+      padding: 2rem;
+    }
+    .lb-overlay.open { opacity: 1; pointer-events: all; }
+    .lb-box {
+      display: grid; grid-template-columns: auto 1fr;
+      gap: 3.5rem; max-width: 860px; width: 100%;
+      position: relative;
+    }
+    .lb-poster {
+      width: 220px; flex-shrink: 0;
+      object-fit: cover;
+      filter: grayscale(.15);
+      box-shadow: 0 20px 60px rgba(0,0,0,.6);
+    }
+    .lb-poster-ph {
+      width: 220px; height: 300px; flex-shrink: 0;
+      background: rgba(240,235,225,.05);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .lb-body { display: flex; flex-direction: column; justify-content: center; }
+    .lb-eyebrow { font-size: .58rem; letter-spacing: .28em; text-transform: uppercase; color: var(--amber); margin-bottom: .9rem; }
+    .lb-title {
+      font-family: 'Cormorant Garamond', serif; font-weight: 300;
+      font-size: clamp(2rem, 4vw, 3rem); line-height: 1; color: var(--cream);
+      margin-bottom: 1.25rem;
+    }
+    .lb-role { font-size: .82rem; color: rgba(240,235,225,.65); line-height: 1.75; margin-bottom: 1rem; }
+    .lb-awards { font-size: .78rem; color: rgba(240,235,225,.45); line-height: 1.8; margin-bottom: 1.75rem; border-left: 1px solid var(--amber); padding-left: .9rem; }
+    .lb-link {
+      display: inline-block; font-size: .62rem; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--ink); background: var(--amber);
+      padding: .7rem 1.75rem; text-decoration: none; align-self: flex-start;
+      transition: opacity .2s;
+    }
+    .lb-link:hover { opacity: .82; }
+    .lb-close {
+      position: absolute; top: -2.5rem; right: 0;
+      font-size: .58rem; letter-spacing: .2em; text-transform: uppercase;
+      color: rgba(240,235,225,.35); background: none; border: none; cursor: none;
+      transition: color .2s;
+    }
+    .lb-close:hover { color: var(--cream); }
+    @media (max-width: 600px) {
+      .lb-box { grid-template-columns: 1fr; gap: 1.5rem; }
+      .lb-poster { width: 100%; max-height: 260px; }
+      .lb-poster-ph { width: 100%; }
+    }
+
+    /* clickable credit rows */
+    .cr-row { cursor: none; }
+
     /* ── COMING SOON MODAL ── */
     .cs-overlay {
       position: fixed; inset: 0; z-index: 9000;
@@ -899,6 +972,21 @@
   </div>
 </section>
 
+<!-- CREDITS LIGHTBOX -->
+<div class="lb-overlay" id="lbOverlay" onclick="closeLB(event)">
+  <div class="lb-box" id="lbBox">
+    <button class="lb-close" onclick="document.getElementById('lbOverlay').classList.remove('open')">Close ✕</button>
+    <div id="lbImgWrap"></div>
+    <div class="lb-body">
+      <p class="lb-eyebrow" id="lbEye"></p>
+      <h2 class="lb-title" id="lbTitle"></h2>
+      <p class="lb-role" id="lbRole"></p>
+      <p class="lb-awards" id="lbAwards" style="display:none"></p>
+      <a href="#" target="_blank" rel="noopener" class="lb-link" id="lbLink"></a>
+    </div>
+  </div>
+</div>
+
 <!-- COMING SOON MODAL -->
 <div class="cs-overlay" id="csOverlay" onclick="closeCS(event)">
   <div class="cs-box">
@@ -936,13 +1024,17 @@ window.addEventListener('scroll',()=>nav.classList.toggle('sc',scrollY>60),{pass
 
 /* ── HERO PARALLAX ── */
 const ph = document.getElementById('hPhoto');
-window.addEventListener('scroll',()=>{ ph.style.transform=`translateY(${scrollY*.18}px)`; },{passive:true});
+const isDesktop = () => window.innerWidth >= 769;
+function heroBase(){ return isDesktop() ? `translateX(-50%) translateY(${scrollY*.18}px)` : `translateY(${scrollY*.18}px)`; }
+window.addEventListener('scroll',()=>{ ph.style.transform=heroBase(); },{passive:true});
 document.getElementById('hero').addEventListener('mousemove',e=>{
   const r=e.currentTarget.getBoundingClientRect();
   const cx=(e.clientX-r.left)/r.width-.5, cy=(e.clientY-r.top)/r.height-.5;
-  ph.style.transform=`translateY(${scrollY*.18}px) translate(${cx*12}px,${cy*8}px) scale(1.025)`;
+  ph.style.transform = isDesktop()
+    ? `translateX(-50%) translateY(${scrollY*.18}px) translate(${cx*8}px,${cy*6}px) scale(1.02)`
+    : `translateY(${scrollY*.18}px) translate(${cx*12}px,${cy*8}px) scale(1.025)`;
 });
-document.getElementById('hero').addEventListener('mouseleave',()=>{ ph.style.transform=`translateY(${scrollY*.18}px)`; });
+document.getElementById('hero').addEventListener('mouseleave',()=>{ ph.style.transform=heroBase(); });
 
 /* ── SCROLL REVEAL ── */
 const obs = new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');obs.unobserve(e.target);}});},{threshold:.1});
@@ -982,6 +1074,72 @@ function pT(i){
   aud.onended=()=>{rst(i);cancelAnimationFrame(raf);cur=-1;};
 }
 function sT(e,i){e.stopPropagation();if(cur!==i||!aud.duration)return;const r=document.getElementById('p'+i).getBoundingClientRect();aud.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*aud.duration;}
+
+/* ── CREDITS LIGHTBOX ── */
+const CREDITS = [
+  {
+    img: 'poster-paraiso.jpg', title: 'Paraíso',
+    eye: 'Short film · 6AM Producciones',
+    role: 'Music composer',
+    awards: 'Best Actor — 35mm Festival de Cortos, Medellín\nNominated: Best Sound',
+    linkText: 'Listen on SoundCloud', link: 'https://on.soundcloud.com/ZNYVTUOZf2PcXfmVWN'
+  },
+  {
+    img: 'poster-propiedades.jpg', title: 'Propiedades Curativas del Retrato',
+    eye: 'Photography exhibition · Trópico Atómico & Danta Cine',
+    role: 'Music composer\nCinemateca de Bogotá',
+    awards: null,
+    linkText: 'Listen on SoundCloud', link: 'https://on.soundcloud.com/k42QO6vsVRFnGmL1Dh'
+  },
+  {
+    img: 'poster-devils-room.png', title: "The Devil's Room",
+    eye: 'Short film',
+    role: 'Trailer music composer\nSantiago Horror Festival · Bogoshorts',
+    awards: 'Best Animated Short — Santiago Horror Festival\nBest Horror Film — Bakunawa Fest\nBest Sound Design — Bogoshorts',
+    linkText: 'Watch trailer', link: 'https://youtu.be/dIbMn_N_aVU?si=cAy7L5aJ8FESC8Dx'
+  },
+  {
+    img: 'lete-cover.jpg', title: 'LETE',
+    eye: 'Animated short',
+    role: 'Soundtrack composer · Co-producer\nFICCI · BR Banshee · Scumdance',
+    awards: 'Best Animated Film — BR Banshee Festival\nBest Horror Short — Scumdance\nWIP Puerto Lab Prize — FICCI',
+    linkText: 'Listen on SoundCloud', link: 'https://on.soundcloud.com/riNZ7KRd78nnfnnUlk'
+  },
+  {
+    img: 'poster-contratiempo.png', title: 'A Contratiempo',
+    eye: 'Cineconcierto · Anibia · El Compositorio',
+    role: 'Live composer\nClarinet, 2 violins, cello, tambora, marimba, electric guitar',
+    awards: 'Live re-score for animation — Universidad Jorge Tadeo Lozano\nFestival Eureka & Festival Anibia',
+    linkText: 'Watch', link: 'https://youtu.be/dF6gMvL7-S4'
+  },
+  {
+    img: null, title: 'Zomboski',
+    eye: 'Video game',
+    role: 'Sound Design · Co-composer',
+    awards: null,
+    linkText: 'Listen on SoundCloud', link: 'https://on.soundcloud.com/lxkVxEXtLltQcBDsoG'
+  }
+];
+
+function openLB(i) {
+  const c = CREDITS[i];
+  const wrap = document.getElementById('lbImgWrap');
+  wrap.innerHTML = c.img
+    ? `<img src="${c.img}" class="lb-poster" alt="${c.title}" />`
+    : `<div class="lb-poster-ph"></div>`;
+  document.getElementById('lbEye').textContent = c.eye;
+  document.getElementById('lbTitle').textContent = c.title;
+  document.getElementById('lbRole').innerHTML = c.role.replace(/\n/g,'<br>');
+  const aw = document.getElementById('lbAwards');
+  if (c.awards) { aw.innerHTML = c.awards.replace(/\n/g,'<br>'); aw.style.display='block'; }
+  else { aw.style.display='none'; }
+  const lk = document.getElementById('lbLink');
+  lk.href = c.link; lk.textContent = c.linkText + ' →';
+  document.getElementById('lbOverlay').classList.add('open');
+}
+function closeLB(e){ if(e.target===document.getElementById('lbOverlay')) document.getElementById('lbOverlay').classList.remove('open'); }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ document.getElementById('lbOverlay').classList.remove('open'); document.getElementById('csOverlay').classList.remove('open'); }});
+document.querySelectorAll('.cr-row').forEach((row, i) => { row.addEventListener('click', () => openLB(i)); });
 
 /* ── COMING SOON MODAL ── */
 const csDescs = {
