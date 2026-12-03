@@ -12,7 +12,7 @@
       --ink:    #111111;
       --cream:  #F0EBE1;
       --amber:  #C4956A;
-      --muted:  rgba(240,235,225,0.48);
+      --muted:  rgba(240,235,225,0.72);
       --faint:  rgba(240,235,225,0.07);
       --faint2: rgba(240,235,225,0.13);
     }
@@ -110,7 +110,7 @@
     .h-photo {
       position: absolute; inset: 0;
       width: 100%; height: 110%;
-      object-fit: cover; object-position: 60% 20%;
+      object-fit: cover; object-position: 50% 15%;
       will-change: transform;
       transform: translateY(0);
     }
@@ -401,10 +401,10 @@
     }
     .wk-sub { font-size: .9rem; color: rgba(17,17,17,.5); line-height: 1.8; max-width: 320px; text-align: right; }
 
-    /* asymmetric: big card left, slim card right */
+    /* three-card grid */
     .wk-cards {
       display: grid;
-      grid-template-columns: 1.3fr 1fr;
+      grid-template-columns: 1.1fr 1fr 1fr;
       gap: 1.5rem;
       align-items: start;
     }
@@ -566,6 +566,41 @@
     }
     .f-links a:hover { color: var(--amber); }
 
+    /* ── COMING SOON MODAL ── */
+    .cs-overlay {
+      position: fixed; inset: 0; z-index: 9000;
+      background: rgba(17,17,17,.85);
+      backdrop-filter: blur(12px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity .35s;
+    }
+    .cs-overlay.open { opacity: 1; pointer-events: all; }
+    .cs-box {
+      text-align: center; padding: 4rem 3.5rem; max-width: 420px;
+      border: 0.5px solid var(--faint2); position: relative;
+    }
+    .cs-box::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0;
+      height: 1px; background: var(--amber);
+    }
+    .cs-eyebrow {
+      font-size: .58rem; letter-spacing: .3em; text-transform: uppercase;
+      color: var(--amber); margin-bottom: 1.5rem;
+    }
+    .cs-title {
+      font-family: 'Cormorant Garamond', serif; font-weight: 300; font-style: italic;
+      font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1; color: var(--cream);
+      margin-bottom: 1rem;
+    }
+    .cs-desc { font-size: .84rem; color: var(--muted); line-height: 1.8; margin-bottom: 2.25rem; }
+    .cs-close {
+      font-size: .62rem; letter-spacing: .2em; text-transform: uppercase;
+      color: rgba(240,235,225,.35); border: 0.5px solid var(--faint2);
+      padding: .6rem 1.5rem; background: none; cursor: none; transition: color .2s, border-color .2s;
+    }
+    .cs-close:hover { color: var(--cream); border-color: rgba(240,235,225,.35); }
+
     /* ── SCROLL REVEAL ── */
     .rv { opacity: 0; transform: translateY(26px); transition: opacity .9s cubic-bezier(.16,1,.3,1), transform .9s cubic-bezier(.16,1,.3,1); }
     .rv.on { opacity: 1; transform: none; }
@@ -606,7 +641,7 @@
       .tr-bar { display: none; }
       .wk-intro { flex-direction: column; gap: 1.5rem; }
       .wk-sub { text-align: left; max-width: none; }
-      .wk-cards { grid-template-columns: 1fr; }
+      .wk-cards { grid-template-columns: 1fr; gap: 1rem; }
       .rs-wrap { grid-template-columns: 1fr; gap: 2.5rem; }
       footer { flex-direction: column; gap: 1.5rem; padding: 2rem 1.5rem; text-align: center; }
     }
@@ -662,7 +697,7 @@
     </div>
     <div class="ab-fests rv d1">
       <span>FICCI</span><span>Anibia</span><span>Cinemateca de Bogotá</span>
-      <span>Santiago Horror Festival</span><span>Bogoshorts</span><span>35mm Festival de Cortos</span>
+      <span>Santiago Horror Festival</span><span>Bogoshorts</span><span>Bakunawa Fest</span><span>35mm Festival de Cortos</span>
     </div>
   </div>
 </section>
@@ -683,7 +718,7 @@
       <div class="cr-left">
         <p class="cr-work-title">Paraíso</p>
         <p class="cr-fest">35mm Festival de Cortos · Medellín</p>
-        <a href="#" class="cr-link" data-en="Coming soon →" data-es="Próximamente →">Coming soon →</a>
+        <a href="https://on.soundcloud.com/ZNYVTUOZf2PcXfmVWN" target="_blank" rel="noopener" class="cr-link" data-en="Listen →" data-es="Escuchar →">Listen →</a>
       </div>
       <div class="cr-right">
         <p class="cr-role" data-en="Music composer · Short film · 6AM Producciones" data-es="Compositor · Cortometraje · 6AM Producciones">Music composer · Short film<br>6AM Producciones</p>
@@ -704,7 +739,7 @@
     </div>
 
     <div class="cr-row rv d1">
-      <div class="cr-thumb-placeholder"></div>
+      <img src="poster-devils-room.png" alt="The Devil's Room" class="cr-thumb" />
       <div class="cr-left">
         <p class="cr-work-title" data-en="The Devil's Room" data-es="La Habitación del Macho Cabrío">The Devil's Room</p>
         <p class="cr-fest">Santiago Horror Festival · Bogoshorts</p>
@@ -730,7 +765,7 @@
     </div>
 
     <div class="cr-row rv d3">
-      <div class="cr-thumb-placeholder"></div>
+      <img src="poster-contratiempo.png" alt="A Contratiempo" class="cr-thumb" />
       <div class="cr-left">
         <p class="cr-work-title">A Contratiempo</p>
         <p class="cr-fest">Anibia · El Compositorio</p>
@@ -798,21 +833,32 @@
     </div>
 
     <div class="wk-cards">
+      <!-- Card 1: Ikigai Lite -->
       <div class="wk-card rv">
         <span class="wk-num" aria-hidden="true">1</span>
-        <p class="wk-tag" data-en="Workshop · Online · Jan 19 · 2-hour intro / Mar 2027 · 4 sessions" data-es="Taller · En línea · 19 ene · 2 horas / Mar 2027 · 4 sesiones">Workshop · Online · Jan 19 · 2-hour intro / Mar 2027 · 4 sessions</p>
-        <h3 class="wk-title" data-en="Ikigai for Musicians + AI" data-es="Ikigai para Músicos + IA">Ikigai for Musicians + AI</h3>
-        <p class="wk-desc" data-en="Find your purpose, build your career path, and use AI as a real creative tool. Intro session Jan 19 — full 4-session program in March 2027." data-es="Encuentra tu propósito, construye tu camino y usa la IA como herramienta creativa real. Sesión introductoria 19 ene — programa completo de 4 sesiones en marzo 2027.">Find your purpose, build your career path, and use AI as a real creative tool. Intro session Jan 19 — full 4-session program in March 2027.</p>
-        <a href="#contact" class="wk-btn" data-en="Register interest" data-es="Registrar interés">Register interest</a>
-        <a href="https://calendar.app.google/8JqQcVHaYiv7jyDd6" target="_blank" rel="noopener" class="wk-btn-ghost" data-en="Book a call" data-es="Agenda una llamada">Book a call</a>
+        <p class="wk-tag" data-en="Workshop · Online · Jan 19, 2027 · 2 hours" data-es="Taller · En línea · 19 ene 2027 · 2 horas">Workshop · Online · Jan 19, 2027 · 2 hours</p>
+        <h3 class="wk-title" data-en="Ikigai for Musicians + AI Lite" data-es="Ikigai para Músicos + IA Lite">Ikigai for Musicians + AI Lite</h3>
+        <p class="wk-desc" data-en="A 2-hour intro session that has already helped around 20 musicians find their purpose, reconnect with their musical path, and decide which project deserves their full attention." data-es="Una sesión introductoria de 2 horas que ya ayudó a cerca de 20 músicos a encontrar su propósito, reconectar con su camino musical y decidir en qué proyecto enfocarse.">A 2-hour intro session that has already helped around 20 musicians find their purpose, reconnect with their musical path, and decide which project deserves their full attention.</p>
+        <button class="wk-btn" onclick="openCS('Ikigai for Musicians + AI Lite')" data-en="Register" data-es="Registrarme">Register</button>
+        <button class="wk-btn-ghost" onclick="openCS('Ikigai for Musicians + AI Lite')" data-en="More info" data-es="Más info">More info</button>
       </div>
 
+      <!-- Card 2: Ikigai Full -->
       <div class="wk-card rv d1">
         <span class="wk-num" aria-hidden="true">2</span>
+        <p class="wk-tag" data-en="Workshop · Online · March 2027 · 4 sessions" data-es="Taller · En línea · Marzo 2027 · 4 sesiones">Workshop · Online · March 2027 · 4 sessions</p>
+        <h3 class="wk-title" data-en="Ikigai for Musicians + AI" data-es="Ikigai para Músicos + IA">Ikigai for Musicians + AI</h3>
+        <p class="wk-desc" data-en="A deeper 4-session program with guided exercises, group discussions, and practical AI tools — built to help you define your purpose and map a real career path as a musician." data-es="Un programa de 4 sesiones con ejercicios guiados, discusiones grupales y herramientas de IA — diseñado para ayudarte a definir tu propósito y trazar una ruta de carrera real como músico.">A deeper 4-session program with guided exercises, group discussions, and practical AI tools — built to help you define your purpose and map a real career path as a musician.</p>
+        <button class="wk-btn" onclick="openCS('Ikigai for Musicians + AI')" data-en="More info" data-es="Más info">More info</button>
+      </div>
+
+      <!-- Card 3: Yoga -->
+      <div class="wk-card rv d2">
+        <span class="wk-num" aria-hidden="true">3</span>
         <p class="wk-tag" data-en="Event · Bogotá · Fridays & Saturdays" data-es="Evento · Bogotá · Viernes y sábados">Event · Bogotá · Fridays & Saturdays</p>
         <h3 class="wk-title" data-en="Yoga + Live Music" data-es="Yoga + Música en Vivo">Yoga + Live Music</h3>
         <p class="wk-desc" data-en="Yoga sessions with live guitar and looped soundscapes. A space to breathe, move, and feel." data-es="Sesiones de yoga con guitarra en vivo y paisajes sonoros. Un espacio para respirar, moverse y sentir.">Yoga sessions with live guitar and looped soundscapes. A space to breathe, move, and feel.</p>
-        <a href="https://calendar.app.google/8JqQcVHaYiv7jyDd6" target="_blank" rel="noopener" class="wk-btn" data-en="Stay informed" data-es="Mantenerme informado">Stay informed</a>
+        <button class="wk-btn" onclick="openCS('Yoga + Live Music')" data-en="Stay informed" data-es="Mantenerme informado">Stay informed</button>
       </div>
     </div>
   </div>
@@ -834,7 +880,7 @@
       </a>
       <a href="https://calendar.app.google/8JqQcVHaYiv7jyDd6" target="_blank" rel="noopener" class="rs-card rv d2">
         <p class="rs-type" data-en="1:1 Session" data-es="Sesión 1:1">1:1 Session</p>
-        <p class="rs-name" data-en="Project Consultation" data-es="Consultoría de Proyecto">Project Consultation</p>
+        <p class="rs-name" data-en="Score Direction Session" data-es="Sesión de Dirección de Score">Score Direction Session</p>
         <p class="rs-desc" data-en="45 minutes on your film, game, or live music project. Score direction, budget, timeline." data-es="45 minutos sobre tu proyecto de cine, videojuego o música en vivo. Dirección de score, presupuesto, timeline.">45 minutes on your film, game, or live music project. Score direction, budget, timeline.</p>
       </a>
     </div>
@@ -852,6 +898,16 @@
     <a href="mailto:nico.leonlope@gmail.com" class="co-email">nico.leonlope@gmail.com</a>
   </div>
 </section>
+
+<!-- COMING SOON MODAL -->
+<div class="cs-overlay" id="csOverlay" onclick="closeCS(event)">
+  <div class="cs-box">
+    <p class="cs-eyebrow" id="csEyebrow">Coming soon</p>
+    <h2 class="cs-title" id="csTitle">Something's being built.</h2>
+    <p class="cs-desc" id="csDesc">We're putting the finishing touches on this. Drop a note at <a href="mailto:nico.leonlope@gmail.com" style="color:var(--amber)">nico.leonlope@gmail.com</a> and you'll be the first to know when it's ready.</p>
+    <button class="cs-close" onclick="document.getElementById('csOverlay').classList.remove('open')">Close ✕</button>
+  </div>
+</div>
 
 <!-- FOOTER -->
 <footer>
@@ -926,6 +982,21 @@ function pT(i){
   aud.onended=()=>{rst(i);cancelAnimationFrame(raf);cur=-1;};
 }
 function sT(e,i){e.stopPropagation();if(cur!==i||!aud.duration)return;const r=document.getElementById('p'+i).getBoundingClientRect();aud.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*aud.duration;}
+
+/* ── COMING SOON MODAL ── */
+const csDescs = {
+  'Ikigai for Musicians + AI Lite': 'Registration for the Jan 19 intro session is opening soon. Email <a href="mailto:nico.leonlope@gmail.com" style="color:var(--amber)">nico.leonlope@gmail.com</a> to get on the list first.',
+  'Ikigai for Musicians + AI': 'The full 4-session program launches in March 2027. Email <a href="mailto:nico.leonlope@gmail.com" style="color:var(--amber)">nico.leonlope@gmail.com</a> to reserve your spot early.',
+  'Yoga + Live Music': 'This experience is being built in Bogotá. Email <a href="mailto:nico.leonlope@gmail.com" style="color:var(--amber)">nico.leonlope@gmail.com</a> and you\'ll hear about the first session before anyone else.'
+};
+function openCS(name){
+  document.getElementById('csEyebrow').textContent = 'Coming soon';
+  document.getElementById('csTitle').textContent = name;
+  document.getElementById('csDesc').innerHTML = csDescs[name] || 'Drop a note at <a href="mailto:nico.leonlope@gmail.com" style="color:var(--amber)">nico.leonlope@gmail.com</a> and we\'ll keep you posted.';
+  document.getElementById('csOverlay').classList.add('open');
+}
+function closeCS(e){ if(e.target===document.getElementById('csOverlay')) document.getElementById('csOverlay').classList.remove('open'); }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.getElementById('csOverlay').classList.remove('open'); });
 </script>
 </body>
 </html>
